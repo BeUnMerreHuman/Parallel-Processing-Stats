@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Parallel Statistics Lab</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Parallel Statistics Lab</h1>
+        <p class="subtitle">C++17 · OpenMPI · Interactive Benchmark Dashboard</p>
+      </div>
+      <div class="status-pills">
+        <div class="pill">
+          <span class="pill-label">CPU Threads</span>
+          <span class="pill-value" id="maxThreadsValue">—</span>
+        </div>
+        <div class="pill pill-accent">
+          <span class="pill-label">Active Experiment</span>
+          <span class="pill-value" id="activeExpBadge">None</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel controls-grid">
+        <form id="createExpForm" class="control-group" autocomplete="off">
+          <h2>Create &amp; Lock Experiment</h2>
+          <div class="form-row">
+            <label class="field">
+              <span>Experiment ID <small>(optional)</small></span>
+              <input id="expIdInput" type="text" maxlength="64" placeholder="Auto (e.g. EXP-1)" />
+            </label>
+            <label class="field field-compact">
+              <span>Processes (P)</span>
+              <select id="expPSelect" required></select>
+            </label>
+            <button id="createExpBtn" type="submit" class="btn btn-primary">Create &amp; Lock</button>
+          </div>
+        </form>
+
+        <div class="control-group">
+          <h2>Switch Experiment &amp; Run</h2>
+          <div class="form-row">
+            <label class="field">
+              <span>Saved Experiments</span>
+              <select id="expSwitcher">
+                <option value="">No experiments yet</option>
+              </select>
+            </label>
+            <form id="runForm" class="run-inline" autocomplete="off">
+              <label class="field field-compact">
+                <span>Dataset Size (N)</span>
+                <input id="nInput" type="number" min="1" max="2147483647" step="1" value="100000" required />
+              </label>
+              <button id="runBtn" type="submit" class="btn btn-run" disabled>
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span id="runBtnText">Run</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+
+      <section class="stats-section">
+        <div class="section-header">
+          <h2>Stats &amp; Timing Summary</h2>
+          <span id="modeBadge" class="mode-badge" hidden>—</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-label">Total</span>
+            <span class="metric-value" id="statTotal">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Average</span>
+            <span class="metric-value" id="statAverage">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Min</span>
+            <span class="metric-value" id="statMin">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Max</span>
+            <span class="metric-value" id="statMax">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Sequential Time</span>
+            <span class="metric-value" id="statSeqTime">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Parallel Time</span>
+            <span class="metric-value" id="statParTime">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Speedup</span>
+            <span class="metric-value" id="statSpeedup">—</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Faster</span>
+            <span class="metric-value" id="statFaster">—</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-header">
+          <h2>Execution Time vs Dataset Size (N)</h2>
+          <span class="section-note" id="chartNote">Create an experiment and run workloads to plot Sequential vs Parallel</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="timingChart"></canvas>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-header">
+          <h2>Per-Rank Slices &amp; Local Statistics</h2>
+          <span class="section-note" id="rankSummaryNote">Previews capped at 20 items per process</span>
+        </div>
+        <div id="rankCards" class="rank-grid">
+          <p class="empty-state">No run selected yet.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-header">
+          <h2>Run History</h2>
+          <span class="section-note" id="historyNote">Click any row to inspect its summary and rank cards</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>N</th>
+                <th>Mode</th>
+                <th>Total</th>
+                <th>Average</th>
+                <th>Min</th>
+                <th>Max</th>
+                <th>Seq (ms)</th>
+                <th>Par (ms)</th>
+                <th>Speedup</th>
+                <th>Faster</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr>
+                <td colspan="11" class="empty-cell">No runs recorded for this experiment.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
